@@ -2,20 +2,20 @@
 CREATE TABLE STATUS (
     StatusNo CHAR(2) PRIMARY KEY,
     Descrip VARCHAR(20)
-) ENGINE=InnoDB;
+);
 
 -- ตารางประเภทสินค้า
 CREATE TABLE PRODUCT_TYPE (
     ProductTypeNo CHAR(5) PRIMARY KEY,
     ProductTypeName VARCHAR(20)
-) ENGINE=InnoDB;
+);
 
 -- ตารางผู้ใช้งาน
 CREATE TABLE USERS (
     UserNo CHAR(10) PRIMARY KEY,
     UserName VARCHAR(100),
     UserPassword VARCHAR(10)
-) ENGINE=InnoDB;
+);
 
 -- ตารางสินค้า
 CREATE TABLE PRODUCT (
@@ -27,7 +27,7 @@ CREATE TABLE PRODUCT (
     QTY INT DEFAULT 0,
     CONSTRAINT fk_product_type FOREIGN KEY (ProductTypeNo)
         REFERENCES PRODUCT_TYPE(ProductTypeNo)
-) ENGINE=InnoDB;
+);
 
 -- ตารางการขายหลัก
 CREATE TABLE SALE_H (
@@ -40,11 +40,11 @@ CREATE TABLE SALE_H (
         REFERENCES STATUS(StatusNo),
     CONSTRAINT fk_user FOREIGN KEY (UserNo)
         REFERENCES USERS(UserNo)
-) ENGINE=InnoDB;
+);
 
 -- ตารางรายละเอียดการขาย
 CREATE TABLE SALE_DETAIL (
-    Seq INT AUTO_INCREMENT PRIMARY KEY,
+    Seq INT IDENTITY(1,1) PRIMARY KEY,
     SaleNo CHAR(10),
     ProductNo CHAR(20),
     SaleQTY INT,
@@ -54,7 +54,7 @@ CREATE TABLE SALE_DETAIL (
         REFERENCES SALE_H(SaleNo),
     CONSTRAINT fk_product FOREIGN KEY (ProductNo)
         REFERENCES PRODUCT(ProductNo)
-) ENGINE=InnoDB;
+);
 
 -- -----------------------------------
 -- INSERT DATA
@@ -87,10 +87,11 @@ INSERT INTO PRODUCT VALUES ('20203','ดินสอกด','20000',20,25,0);
 INSERT INTO PRODUCT VALUES ('30102','พี่มากพระโขนง','30000',150,250,0);
 INSERT INTO PRODUCT VALUES ('30103','ETC Bring it Back','30000',100,150,0);
 INSERT INTO PRODUCT VALUES ('30104','Justin Beiber','30000',200,250,0);
+
 INSERT INTO PRODUCT (ProductNo,ProductName,CostPrice,SalePrice,QTY)
 VALUES ('10104','SQL',150,250,0);
 
--- ตาราง SALE_H (เปลี่ยนรูปแบบวันที่เป็น YYYY-MM-DD)
+-- ตาราง SALE_H
 INSERT INTO SALE_H (SaleNo, SaleDate, UserNo) VALUES ('5610010011','2013-06-12','JohnD');
 INSERT INTO SALE_H (SaleNo, SaleDate, UserNo) VALUES ('5610010012','2013-07-13','JohnD');
 INSERT INTO SALE_H (SaleNo, SaleDate, UserNo) VALUES ('5610010013','2013-07-13','JohnD');
@@ -101,22 +102,25 @@ INSERT INTO SALE_H (SaleNo, SaleDate, UserNo) VALUES ('5610010017','2013-08-04',
 INSERT INTO SALE_H (SaleNo, SaleDate, UserNo) VALUES ('5610010018','2013-08-04','BradP');
 
 -- ตาราง SALE_DETAIL
-INSERT INTO SALE_DETAIL (SaleNo, ProductNo, SaleQTY, SalePrice)
-SELECT '5610010011','20101',20, p.SalePrice FROM PRODUCT p WHERE p.ProductNo='20101';
+INSERT INTO SALE_DETAIL (SaleNo, ProductNo, SaleQTY, SalePrice, SumPrice)
+SELECT '5610010011','20101',20, p.SalePrice, 20 * p.SalePrice
+FROM PRODUCT p WHERE p.ProductNo='20101';
 
-INSERT INTO SALE_DETAIL (SaleNo, ProductNo, SaleQTY, SalePrice)
-SELECT '5610010011','20102',10, p.SalePrice FROM PRODUCT p WHERE p.ProductNo='20102';
+INSERT INTO SALE_DETAIL (SaleNo, ProductNo, SaleQTY, SalePrice, SumPrice)
+SELECT '5610010011','20102',10, p.SalePrice, 10 * p.SalePrice
+FROM PRODUCT p WHERE p.ProductNo='20102';
 
-INSERT INTO SALE_DETAIL (SaleNo, ProductNo, SaleQTY, SalePrice)
-SELECT '5610010011','20201',20, p.SalePrice FROM PRODUCT p WHERE p.ProductNo='20201';
+INSERT INTO SALE_DETAIL (SaleNo, ProductNo, SaleQTY, SalePrice, SumPrice)
+SELECT '5610010011','20201',20, p.SalePrice, 20 * p.SalePrice
+FROM PRODUCT p WHERE p.ProductNo='20201';
 
-INSERT INTO SALE_DETAIL (SaleNo, ProductNo, SaleQTY, SalePrice)
-SELECT '5610010011','10101',20, p.SalePrice FROM PRODUCT p WHERE p.ProductNo='10101';
+INSERT INTO SALE_DETAIL (SaleNo, ProductNo, SaleQTY, SalePrice, SumPrice)
+SELECT '5610010011','10101',20, p.SalePrice, 20 * p.SalePrice
+FROM PRODUCT p WHERE p.ProductNo='10101';
 
-INSERT INTO SALE_DETAIL (SaleNo, ProductNo, SaleQTY, SalePrice)
-SELECT '5610010011','30101',2, p.SalePrice FROM PRODUCT p WHERE p.ProductNo='30101';
+INSERT INTO SALE_DETAIL (SaleNo, ProductNo, SaleQTY, SalePrice, SumPrice)
+SELECT '5610010011','30101',2, p.SalePrice, 2 * p.SalePrice
+FROM PRODUCT p WHERE p.ProductNo='30101';
 
 -- ตรวจสอบข้อมูล
 SELECT * FROM SALE_DETAIL;
-
--- ใส่ข้อมูลอื่น ๆ ตามลำดับ (เหมือนของเดิม)
