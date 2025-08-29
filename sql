@@ -56,6 +56,33 @@ CREATE TABLE SALE_DETAIL (
         REFERENCES PRODUCT(ProductNo)
 );
 
+-- ตาราง ORDER_H
+CREATE TABLE order_h (
+    orderNo CHAR(10) PRIMARY KEY,
+    orderDate DATETIME,
+    supplierNo CHAR(10),
+    orderNetPrice DECIMAL(10,2),
+    status CHAR(2) DEFAULT '01',
+    userNo CHAR(10),
+    FOREIGN KEY (supplierNo) REFERENCES supplier(supplierNo),
+    FOREIGN KEY (status) REFERENCES status(statusno),
+    FOREIGN KEY (userNo) REFERENCES users(userno)
+);
+
+-- ตาราง ORDER_DETAIL
+CREATE TABLE order_detail (
+    orderNo CHAR(10),
+    productNo CHAR(20),
+    qty INT,
+    unitPrice DECIMAL(10,2),
+    sumPrice DECIMAL(10,2) GENERATED ALWAYS AS (qty * unitPrice) STORED,
+    PRIMARY KEY (orderNo, productNo),
+    FOREIGN KEY (orderNo) REFERENCES order_h(orderNo),
+    FOREIGN KEY (productNo) REFERENCES product(productNo)
+);
+
+
+
 -- -----------------------------------
 -- INSERT DATA
 -- -----------------------------------
@@ -122,5 +149,27 @@ INSERT INTO SALE_DETAIL (SaleNo, ProductNo, SaleQTY, SalePrice, SumPrice)
 SELECT '5610010011','30101',2, p.SalePrice, 2 * p.SalePrice
 FROM PRODUCT p WHERE p.ProductNo='30101';
 
--- ตรวจสอบข้อมูล
-SELECT * FROM SALE_DETAIL;
+
+-- เพิ่มข้อมูล ตาราง order_h
+INSERT INTO order_h (orderNo, orderDate, supplierNo, userNo)
+VALUES 
+    ('5620020011','2013-06-01 00:00:00','41001','BradP'),
+    ('5620020012','2013-06-02 00:00:00','11001','JaneD');
+
+-- เพิ่มข้อมูลตาราง order_detail
+INSERT INTO order_detail (orderNo, productNo, qty, unitPrice)
+VALUES 
+    ('5620020011','20201',100,15),
+    ('5620020011','20101',100,20),
+    ('5620020011','20102',100,25),
+    ('5620020011','20202',100,10),
+    ('5620020011','20203',100,20),
+    ('5620020012','10101',100,150),
+    ('5620020012','30101',20,300),
+    ('5620020012','30102',20,150),
+    ('5620020012','30103',20,100),
+    ('5620020012','30104',20,200);
+
+
+
+
